@@ -23,7 +23,7 @@ export interface AttentionItem {
 }
 
 export function findOverdueTaskItems(
-  bundles: Array<{ project: Project; tasks: Task[] }>
+  bundles: Array<{ project: Project; tasks: Task[] }>,
 ): AttentionItem[] {
   const items: AttentionItem[] = [];
   for (const { project, tasks } of bundles) {
@@ -52,12 +52,12 @@ export function findOverBudgetItems(
     name: string;
     limitCents: number;
     committedCents: number;
-  }>
+  }>,
 ): AttentionItem[] {
   return budgetInputs
     .filter(
       ({ limitCents, committedCents }) =>
-        getBudgetHealth(limitCents, committedCents).level === "critical"
+        getBudgetHealth(limitCents, committedCents).level === "critical",
     )
     .map(({ id, name, limitCents, committedCents }) => ({
       id: `budget-${id}`,
@@ -71,13 +71,14 @@ export function findOverBudgetItems(
 
 export function findQuoteAttentionItems(
   bundles: Array<{ project: Project; quotes: Quote[] }>,
-  contractorById: Map<string, Contractor>
+  contractorById: Map<string, Contractor>,
 ): AttentionItem[] {
   const items: AttentionItem[] = [];
   for (const { project, quotes } of bundles) {
     for (const quote of quotes) {
       if (quote.status !== "requested" && quote.status !== "received") continue;
-      const company = contractorById.get(quote.contractorId)?.company ?? "A contractor";
+      const company =
+        contractorById.get(quote.contractorId)?.company ?? "A contractor";
 
       if (quote.validUntil) {
         const days = daysUntil(quote.validUntil);
@@ -129,7 +130,7 @@ export interface UpcomingItem {
 export function buildUpcomingItems(
   areas: Area[],
   projects: Project[],
-  areaById: Map<string, Area>
+  areaById: Map<string, Area>,
 ): UpcomingItem[] {
   const items: UpcomingItem[] = [];
 
@@ -174,9 +175,17 @@ export interface ActivityItem {
 }
 
 export function buildActivityFeed(
-  comments: Array<{ comment: Comment; projectTitle: string; projectId: string }>,
-  attachments: Array<{ attachment: Attachment; projectTitle: string; projectId: string }>,
-  userById: Map<string, User>
+  comments: Array<{
+    comment: Comment;
+    projectTitle: string;
+    projectId: string;
+  }>,
+  attachments: Array<{
+    attachment: Attachment;
+    projectTitle: string;
+    projectId: string;
+  }>,
+  userById: Map<string, User>,
 ): ActivityItem[] {
   const items: ActivityItem[] = [];
 
@@ -200,7 +209,8 @@ export function buildActivityFeed(
       projectTitle,
       projectId,
       when: attachment.uploadedAt,
-      filename: attachment.caption || attachment.fileUrl.split("/").pop() || "file",
+      filename:
+        attachment.caption || attachment.fileUrl.split("/").pop() || "file",
     });
   }
 
