@@ -292,6 +292,19 @@ describe("findOverBudgetItems", () => {
     expect(result.map((item) => item.id)).toEqual(["budget-over"]);
   });
 
+  it("returns nothing when committed exceeds 0 and limit is not set (default 0)", () => {
+    const items = [
+      makeBudgetInput({
+        id: "over",
+        limitCents: 0,
+        committedCents: 1000,
+      }),
+    ];
+
+    const result = findOverBudgetItems(items);
+
+    expect(result.map((item) => item.id)).toEqual([]);
+  });
   it("returns nothing when committed is less than limit", () => {
     const items = [
       makeBudgetInput({
@@ -304,20 +317,6 @@ describe("findOverBudgetItems", () => {
     const result = findOverBudgetItems(items);
 
     expect(result.map((item) => item.id)).toEqual([]);
-  });
-
-  it("flags any spending against a $0 limit as over budget", () => {
-    const items = [
-      makeBudgetInput({
-        id: "zeroLimit-over",
-        limitCents: 0,
-        committedCents: 50,
-      }),
-    ];
-
-    const result = findOverBudgetItems(items);
-
-    expect(result.map((item) => item.id)).toEqual(["budget-zeroLimit-over"]);
   });
 
   it("returns only the over-budget items from a mixed list", () => {

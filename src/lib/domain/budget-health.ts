@@ -14,7 +14,7 @@ export function getBudgetHealth(
 ): BudgetHealth {
   const pct = limitCents === 0 ? 0 : (committedCents / limitCents) * 100;
   const level: BudgetHealthLevel =
-    committedCents > limitCents
+    committedCents > limitCents && limitCents != 0
       ? "critical"
       : pct / 100 >= ATTENTION_THRESHOLD
         ? "attention"
