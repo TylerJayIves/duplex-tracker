@@ -18,8 +18,18 @@ export interface AttentionItem {
   title: string;
   meta: string;
   projectId?: string;
-  /** Lower sorts first within the same tone -- days-until-due for real deadlines. */
+  /**
+   * Days until the item is due; lower sorts first within the same tone.
+   * Negative means overdue. Items with no date (e.g. over-budget) count as
+   * due today (0), so long-overdue deadlines still outrank them.
+   */
   urgency: number;
+  /**
+   * Breaks ties between items with the same urgency; lower sorts first.
+   * Over-budget items use the negated overage in cents, so the biggest
+   * overage comes first. Treated as 0 when absent.
+   */
+  tiebreak?: number;
 }
 
 export function findOverdueTaskItems(
@@ -65,7 +75,8 @@ export function findOverBudgetItems(
       tag: "Over budget",
       title: `${name} is over budget`,
       meta: `${formatCents(committedCents)} committed against a ${formatCents(limitCents)} limit`,
-      urgency: limitCents - committedCents,
+      urgency: 0,
+      tiebreak: limitCents - committedCents,
     }));
 }
 
@@ -116,7 +127,8 @@ export function findQuoteAttentionItems(
 export function sortAttentionItems(items: AttentionItem[]): AttentionItem[] {
   return [...items].sort((a, b) => {
     if (a.tone !== b.tone) return a.tone === "brick" ? -1 : 1;
-    return a.urgency - b.urgency;
+    if (a.urgency !== b.urgency) return a.urgency - b.urgency;
+    return (a.tiebreak ?? 0) - (b.tiebreak ?? 0);
   });
 }
 
