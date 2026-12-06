@@ -13,12 +13,14 @@ import {
   checklistTotals,
   sortAttentionItems,
   findOverBudgetItems,
+  findOverdueProjects,
   findOverdueTaskItems,
   type AttentionItem,
   findQuoteAttentionItems,
   buildActivityFeed,
   buildUpcomingItems,
 } from "./dashboard";
+import { formatDate } from "@/lib/format";
 
 function makeTask(overrides: Partial<Task> = {}): Task {
   return {
@@ -452,6 +454,71 @@ describe("findOverBudgetItems", () => {
         tiebreak: -1000,
       },
     ]);
+  });
+});
+
+describe("findOverdueProjects", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-10-15T17:00:00Z"));
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("returns nothing when no project is overdue", () => {
+    const projects = [makeProject({ targetEndDate: "2026-10-20" })];
+    const result = findOverdueProjects(projects);
+    expect(result).toEqual([]);
+  });
+
+  it("returns project when overdue", () => {
+    const projects = [makeProject({ targetEndDate: "2026-10-14" })];
+    const result = findOverdueProjects(projects);
+    expect(result.map((item) => item.tag)).toEqual(["Overdue"]);
+  });
+
+  it("returns nothing when the project has no target end date", () => {
+    const projects = [makeProject({ targetEndDate: null })];
+    const result = findOverdueProjects(projects);
+    expect(result).toEqual([]);
+  });
+
+  it("returns nothing when the project is already completed", () => {
+    const projects = [
+      makeProject({ targetEndDate: "2026-10-14", status: "done" }),
+    ];
+    const result = findOverdueProjects(projects);
+    expect(result).toEqual([]);
+  });
+
+  it('says "day" in the title when exactly one day overdue', () => {
+    const projects = [makeProject({ title: "Deck", targetEndDate: "2026-10-14" })];
+    expect(findOverdueProjects(projects)[0].title).toBe('"Deck" is 1 day overdue');
+  });
+
+  it("builds the expected object when the project is overdue", () => {
+    const projects = [
+      makeProject({ id: "p1", title: "Deck", targetEndDate: "2026-10-12" }),
+    ];
+
+    expect(findOverdueProjects(projects)).toEqual([
+      {
+        id: "project-p1",
+        tone: "brick",
+        tag: "Overdue",
+        title: '"Deck" is 3 days overdue',
+        meta: `Target end date was ${formatDate("2026-10-12")}`,
+        projectId: "p1",
+        urgency: -3,
+      },
+    ]);
+  });
+
+  it("returns nothing when the project is due today", () => {
+    const projects = [makeProject({ targetEndDate: "2026-10-15" })];
+    expect(findOverdueProjects(projects)).toEqual([]);
   });
 });
 
