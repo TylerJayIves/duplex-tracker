@@ -262,6 +262,39 @@ describe("sortAttentionItems", () => {
     expect(result.map((item) => item.id)).toEqual(["b", "c", "a"]);
   });
 
+  it("ranks a long-overdue task above an over-budget item", () => {
+    const task = makeAttentionItem({ id: "task", tone: "brick", urgency: -900 });
+    const [budget] = findOverBudgetItems([
+      makeBudgetInput({ id: "b", limitCents: 5000, committedCents: 6000 }),
+    ]);
+
+    const result = sortAttentionItems([budget, task]);
+
+    expect(result.map((item) => item.id)).toEqual(["task", "budget-b"]);
+  });
+
+  it("ranks an over-budget item above a deadline still days away", () => {
+    const quote = makeAttentionItem({ id: "quote", tone: "brick", urgency: 2 });
+    const [budget] = findOverBudgetItems([
+      makeBudgetInput({ id: "b", limitCents: 5000, committedCents: 6000 }),
+    ]);
+
+    const result = sortAttentionItems([quote, budget]);
+
+    expect(result.map((item) => item.id)).toEqual(["budget-b", "quote"]);
+  });
+
+  it("orders over-budget items by overage, largest first", () => {
+    const result = sortAttentionItems(
+      findOverBudgetItems([
+        makeBudgetInput({ id: "small", limitCents: 5000, committedCents: 5100 }),
+        makeBudgetInput({ id: "big", limitCents: 5000, committedCents: 90000 }),
+      ]),
+    );
+
+    expect(result.map((item) => item.id)).toEqual(["budget-big", "budget-small"]);
+  });
+
   it("does not change the order of the original list", () => {
     const items = [
       makeAttentionItem({ id: "b", tone: "amber", urgency: 3 }),
@@ -415,7 +448,8 @@ describe("findOverBudgetItems", () => {
         tag: "Over budget",
         title: "Kitchen is over budget",
         meta: "$60.00 committed against a $50.00 limit",
-        urgency: -1000,
+        urgency: 0,
+        tiebreak: -1000,
       },
     ]);
   });
