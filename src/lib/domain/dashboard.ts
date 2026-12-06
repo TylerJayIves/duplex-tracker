@@ -32,6 +32,28 @@ export interface AttentionItem {
   tiebreak?: number;
 }
 
+
+export function findOverdueProjects(projects: Project[]): AttentionItem[] {
+  const items: AttentionItem[] = [];
+  for (const project of projects) {
+    if (project.status === "done" || !project.targetEndDate) continue;
+    const days = daysUntil(project.targetEndDate);
+    if (days >= 0) continue;
+    const overdueBy = Math.abs(days);
+    items.push({
+      id: `project-${project.id}`,
+      tone: "brick",
+      tag: "Overdue",
+      title: `"${project.title}" is ${overdueBy} day${overdueBy === 1 ? "" : "s"} overdue`,
+      meta: `Target end date was ${formatDate(project.targetEndDate)}`,
+      projectId: project.id,
+      urgency: days,
+    });
+  }
+  return items;
+}
+
+
 export function findOverdueTaskItems(
   bundles: Array<{ project: Project; tasks: Task[] }>,
 ): AttentionItem[] {
