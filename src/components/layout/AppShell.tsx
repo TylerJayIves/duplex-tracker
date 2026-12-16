@@ -11,6 +11,7 @@ const NAV_ITEMS = [
   { href: "/contractors", label: "Contractors" },
   { href: "/budgets", label: "Budgets" },
   { href: "/timeline", label: "Timeline" },
+  { href: "/gallery", label: "Gallery" },
 ];
 
 export async function AppShell({ children }: { children: React.ReactNode }) {
