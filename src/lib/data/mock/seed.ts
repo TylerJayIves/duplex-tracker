@@ -509,5 +509,7 @@ export const attachments: Attachment[] = [
     caption: null,
     uploadedById: "user-jamie",
     uploadedAt: "2026-08-01T12:00:00Z",
-  },
-];
+    photoStage: null,
+    takenOn: null,
+    beforePhotoId: null,
+  },];

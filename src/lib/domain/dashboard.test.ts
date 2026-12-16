@@ -148,6 +148,9 @@ function makeAttachment(overrides: Partial<Attachment> = {}): Attachment {
     caption: null,
     uploadedById: "user-1",
     uploadedAt: "2026-10-15T12:00:00Z",
+    photoStage: null,
+    takenOn: null,
+    beforePhotoId: null,
     ...overrides,
   };
 }

@@ -151,6 +151,8 @@ export interface Comment {
 
 export type AttachmentRelatedType = "project" | "quote" | "cost_item";
 
+export type PhotoStage = "before" | "in_progress" | "after";
+
 export interface Attachment {
   id: ID;
   relatedType: AttachmentRelatedType;
@@ -159,4 +161,10 @@ export interface Attachment {
   caption: string | null;
   uploadedById: ID;
   uploadedAt: ISODateString;
+  /** Set only on gallery photos; plain files and PDFs leave it null. */
+  photoStage: PhotoStage | null;
+  /** The day the photo was taken (YYYY-MM-DD), not when it was uploaded. */
+  takenOn: ISODateString | null;
+  /** On an "after" photo, the "before" photo of the same spot. */
+  beforePhotoId: ID | null;
 }
