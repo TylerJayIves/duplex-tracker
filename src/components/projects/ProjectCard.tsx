@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { Card } from "@/components/ui/Card";
-import { StatusPill } from "@/components/ui/StatusPill";
+import { OverduePill, StatusPill } from "@/components/ui/StatusPill";
 import { BudgetHealthBar } from "@/components/dashboard/BudgetHealthBar";
 import { formatDate } from "@/lib/format";
+import { daysOverdue, overdueLabel } from "@/lib/domain/project-schedule";
 import { projectColorConfig } from "@/lib/project-colors";
 import { cn } from "@/lib/utils";
 import type { Area, Project } from "@/lib/data/types";
@@ -17,6 +18,7 @@ export function ProjectCard({
   budget: { limitCents: number; committedCents: number } | null;
 }) {
   const color = projectColorConfig(project.color);
+  const overdueBy = daysOverdue(project);
 
   return (
     <Link href={`/projects/${project.id}`}>
@@ -35,13 +37,22 @@ export function ProjectCard({
               {project.title}
             </h3>
           </div>
-          <StatusPill status={project.status} />
+          <div className="flex flex-col items-end gap-1">
+            <StatusPill status={project.status} />
+            {overdueBy !== null && <OverduePill />}
+          </div>
         </div>
         <p className="line-clamp-2 text-sm text-ink-soft">
           {project.description}
         </p>
-        <p className="mt-auto text-xs text-ink-soft">
+        <p
+          className={cn(
+            "mt-auto text-xs",
+            overdueBy !== null ? "text-brick" : "text-ink-soft"
+          )}
+        >
           Target: {formatDate(project.targetEndDate)}
+          {overdueBy !== null && ` · ${overdueLabel(overdueBy)}`}
         </p>
         {budget && (
           <BudgetHealthBar

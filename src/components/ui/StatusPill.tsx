@@ -38,3 +38,7 @@ export function StatusPill({ status }: { status: ProjectStatus }) {
   const cfg = PROJECT_STATUS_CONFIG[status];
   return <Pill label={cfg.label} className={cfg.className} />;
 }
+
+export function OverduePill() {
+  return <Pill label="Overdue" className="bg-brick-soft text-brick" />;
+}

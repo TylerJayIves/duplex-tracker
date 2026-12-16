@@ -11,6 +11,7 @@ import {
   buildUpcomingItems,
   checklistTotals,
   findOverBudgetItems,
+  findOverdueProjects,
   findOverdueTaskItems,
   findQuoteAttentionItems,
   sortAttentionItems,
@@ -36,7 +37,6 @@ export default async function DashboardPage() {
       dataClient.listUsers(),
       dataClient.listDismissedAttentionItemIds(),
     ]);
-  const dismissedAttentionIdSet = new Set(dismissedAttentionIds);
 
   const areaById = new Map(areas.map((a) => [a.id, a]));
   const userById = new Map(users.map((u) => [u.id, u]));
@@ -204,10 +204,11 @@ export default async function DashboardPage() {
     );
 
   const attentionItems = sortAttentionItems([
+    ...findOverdueProjects(projects),
     ...findOverdueTaskItems(projectBundles),
     ...findOverBudgetItems(overBudgetInputs),
     ...findQuoteAttentionItems(projectBundles, contractorById),
-  ]).filter((item) => !dismissedAttentionIdSet.has(item.id));
+  ]);
 
   // ---- Coming up ----
   const upcomingItems = buildUpcomingItems(areas, projects, areaById).slice(0, 6);
@@ -275,7 +276,10 @@ export default async function DashboardPage() {
 
         <section className="space-y-3">
           <h2 className="text-lg font-semibold">Needs attention</h2>
-          <AttentionList items={attentionItems} />
+          <AttentionList
+            items={attentionItems}
+            minimizedIds={dismissedAttentionIds}
+          />
         </section>
       </DashboardOverview>
 

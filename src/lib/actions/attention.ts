@@ -14,3 +14,14 @@ export async function dismissAttentionItemAction(
   revalidatePath("/");
   return undefined;
 }
+
+export async function restoreAttentionItemAction(
+  itemId: string
+): Promise<{ error: string } | undefined> {
+  const currentUser = await getCurrentUser();
+  if (!currentUser) return { error: "Not signed in." };
+
+  await dataClient.restoreAttentionItem(itemId);
+  revalidatePath("/");
+  return undefined;
+}

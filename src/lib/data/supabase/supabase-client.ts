@@ -700,6 +700,15 @@ export const supabaseClient: DataClient = {
     if (error) throw error;
   },
 
+  async restoreAttentionItem(itemId) {
+    const supabase = await client();
+    const { error } = await supabase
+      .from("attention_dismissals")
+      .delete()
+      .eq("item_id", itemId);
+    if (error) throw error;
+  },
+
   async listComments(projectId) {
     const supabase = await client();
     const { data, error } = await supabase

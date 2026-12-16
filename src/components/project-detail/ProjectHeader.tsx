@@ -7,6 +7,7 @@ import { EditProjectForm } from "./EditProjectForm";
 import { ConfirmDeleteButton } from "@/components/shared/ConfirmDeleteButton";
 import { deleteProjectAction } from "@/lib/actions/projects";
 import { formatDate } from "@/lib/format";
+import { daysOverdue, overdueLabel } from "@/lib/domain/project-schedule";
 import { projectColorConfig } from "@/lib/project-colors";
 import { cn } from "@/lib/utils";
 import type { Area, Project, User } from "@/lib/data/types";
@@ -24,6 +25,7 @@ export function ProjectHeader({
 }) {
   const [isEditing, setIsEditing] = useState(false);
   const color = projectColorConfig(project.color);
+  const overdueBy = daysOverdue(project);
 
   return (
     <div className="space-y-3">
@@ -67,7 +69,10 @@ export function ProjectHeader({
             <span>Lead: {lead?.name ?? "Unassigned"}</span>
             <span>Priority: {project.priority}</span>
             <span>Start: {formatDate(project.startDate)}</span>
-            <span>Target: {formatDate(project.targetEndDate)}</span>
+            <span className={cn(overdueBy !== null && "text-brick")}>
+              Target: {formatDate(project.targetEndDate)}
+              {overdueBy !== null && ` (${overdueLabel(overdueBy)})`}
+            </span>
             <button
               type="button"
               onClick={() => setIsEditing(true)}
