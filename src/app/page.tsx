@@ -11,6 +11,7 @@ import {
   buildUpcomingItems,
   checklistTotals,
   findOverBudgetItems,
+  findOverdueProjects,
   findOverdueTaskItems,
   findQuoteAttentionItems,
   sortAttentionItems,
@@ -204,6 +205,7 @@ export default async function DashboardPage() {
     );
 
   const attentionItems = sortAttentionItems([
+    ...findOverdueProjects(projects),
     ...findOverdueTaskItems(projectBundles),
     ...findOverBudgetItems(overBudgetInputs),
     ...findQuoteAttentionItems(projectBundles, contractorById),

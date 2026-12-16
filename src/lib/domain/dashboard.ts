@@ -1,5 +1,6 @@
 import { daysUntil, formatCents, formatDate } from "@/lib/format";
 import { getBudgetHealth } from "./budget-health";
+import { daysOverdue, overdueLabel } from "./project-schedule";
 import type {
   Area,
   Attachment,
@@ -36,23 +37,20 @@ export interface AttentionItem {
 export function findOverdueProjects(projects: Project[]): AttentionItem[] {
   const items: AttentionItem[] = [];
   for (const project of projects) {
-    if (project.status === "done" || !project.targetEndDate) continue;
-    const days = daysUntil(project.targetEndDate);
-    if (days >= 0) continue;
-    const overdueBy = Math.abs(days);
+    const overdueBy = daysOverdue(project);
+    if (overdueBy === null) continue;
     items.push({
       id: `project-${project.id}`,
       tone: "brick",
       tag: "Overdue",
-      title: `"${project.title}" is ${overdueBy} day${overdueBy === 1 ? "" : "s"} overdue`,
+      title: `"${project.title}" is ${overdueLabel(overdueBy)}`,
       meta: `Target end date was ${formatDate(project.targetEndDate)}`,
       projectId: project.id,
-      urgency: days,
+      urgency: -overdueBy,
     });
   }
   return items;
 }
-
 
 export function findOverdueTaskItems(
   bundles: Array<{ project: Project; tasks: Task[] }>,
