@@ -502,24 +502,6 @@ export const comments: Comment[] = [
 
 export const attachments: Attachment[] = [
   {
-    id: "attachment-kitchen-before",
-    relatedType: "project",
-    relatedId: "project-unit-a-kitchen",
-    fileUrl: "unit-a-kitchen-before.jpg",
-    caption: "Before — original cabinets",
-    uploadedById: "user-tyler",
-    uploadedAt: "2026-06-01T10:00:00Z",
-  },
-  {
-    id: "attachment-kitchen-cabinets-in",
-    relatedType: "project",
-    relatedId: "project-unit-a-kitchen",
-    fileUrl: "unit-a-kitchen-cabinets-installed.jpg",
-    caption: "New cabinets installed",
-    uploadedById: "user-jamie",
-    uploadedAt: "2026-07-15T16:20:00Z",
-  },
-  {
     id: "attachment-roof-quote-pdf",
     relatedType: "quote",
     relatedId: "quote-roof-konecny",
