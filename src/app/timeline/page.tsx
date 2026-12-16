@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { dataClient } from "@/lib/data";
-import { StatusPill } from "@/components/ui/StatusPill";
+import { OverduePill, StatusPill } from "@/components/ui/StatusPill";
 import { formatDate } from "@/lib/format";
+import { daysOverdue } from "@/lib/domain/project-schedule";
+import { cn } from "@/lib/utils";
 
 export default async function TimelinePage() {
   const [projects, areas] = await Promise.all([
@@ -30,27 +32,35 @@ export default async function TimelinePage() {
       </div>
 
       <ul className="divide-y divide-border border-t border-b border-border">
-        {dated.map((project) => (
-          <li
-            key={project.id}
-            className="flex flex-wrap items-center justify-between gap-2 py-3"
-          >
-            <div>
-              <Link
-                href={`/projects/${project.id}`}
-                className="font-medium hover:text-primary"
-              >
-                {project.title}
-              </Link>
-              <p className="font-mono text-xs text-ink-soft">
-                {areaById.get(project.areaId)?.name ?? "—"} &middot;{" "}
-                {formatDate(project.startDate)} &rarr;{" "}
-                {formatDate(project.targetEndDate)}
-              </p>
-            </div>
-            <StatusPill status={project.status} />
-          </li>
-        ))}
+        {dated.map((project) => {
+          const isOverdue = daysOverdue(project) !== null;
+          return (
+            <li
+              key={project.id}
+              className="flex flex-wrap items-center justify-between gap-2 py-3"
+            >
+              <div>
+                <Link
+                  href={`/projects/${project.id}`}
+                  className="font-medium hover:text-primary"
+                >
+                  {project.title}
+                </Link>
+                <p className="font-mono text-xs text-ink-soft">
+                  {areaById.get(project.areaId)?.name ?? "—"} &middot;{" "}
+                  {formatDate(project.startDate)} &rarr;{" "}
+                  <span className={cn(isOverdue && "text-brick")}>
+                    {formatDate(project.targetEndDate)}
+                  </span>
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                {isOverdue && <OverduePill />}
+                <StatusPill status={project.status} />
+              </div>
+            </li>
+          );
+        })}
       </ul>
 
       {undated.length > 0 && (
@@ -70,7 +80,10 @@ export default async function TimelinePage() {
                 >
                   {project.title}
                 </Link>
-                <StatusPill status={project.status} />
+                <div className="flex items-center gap-2">
+                  {daysOverdue(project) !== null && <OverduePill />}
+                  <StatusPill status={project.status} />
+                </div>
               </li>
             ))}
           </ul>
