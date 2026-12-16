@@ -133,6 +133,7 @@ export interface DataClient {
   /** Deterministic dashboard "needs attention" item ids a user has dismissed, e.g. "task-<uuid>". */
   listDismissedAttentionItemIds(): Promise<string[]>;
   dismissAttentionItem(itemId: string, dismissedById: ID): Promise<void>;
+  restoreAttentionItem(itemId: string): Promise<void>;
 
   listComments(projectId: ID): Promise<Comment[]>;
   getComment(id: ID): Promise<Comment | null>;

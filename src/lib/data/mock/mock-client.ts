@@ -369,6 +369,10 @@ export const mockClient: DataClient = {
     store.dismissedAttentionItemIds.add(itemId);
   },
 
+  async restoreAttentionItem(itemId) {
+    store.dismissedAttentionItemIds.delete(itemId);
+  },
+
   async listComments(projectId) {
     return store.comments
       .filter((c) => c.projectId === projectId)
