@@ -7,6 +7,7 @@ import { CostItemsTable } from "@/components/project-detail/CostItemsTable";
 import { QuoteComparisonTable } from "@/components/project-detail/QuoteComparisonTable";
 import { CommentsThread } from "@/components/project-detail/CommentsThread";
 import { AttachmentsList } from "@/components/project-detail/AttachmentsList";
+import { ProjectPhotos } from "@/components/gallery/ProjectPhotos";
 import { ProjectBudgetCard } from "@/components/project-detail/ProjectBudgetCard";
 import { getCurrentUser } from "@/lib/auth/current-user";
 
@@ -81,6 +82,13 @@ export default async function ProjectDetailPage({
           contractors={contractors}
           projectId={project.id}
         />
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-lg font-semibold">Photos</h2>
+        <Card>
+          <ProjectPhotos projectId={project.id} />
+        </Card>
       </section>
 
       <section className="space-y-3">

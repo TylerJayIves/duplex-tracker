@@ -190,6 +190,9 @@ function mapAttachment(row: Row<"attachments">): Attachment {
     caption: row.caption,
     uploadedById: row.uploaded_by_id,
     uploadedAt: row.uploaded_at,
+    photoStage: row.photo_stage,
+    takenOn: row.taken_on,
+    beforePhotoId: row.before_photo_id,
   };
 }
 
@@ -764,11 +767,25 @@ export const supabaseClient: DataClient = {
         file_url: input.fileUrl,
         caption: input.caption,
         uploaded_by_id: input.uploadedById,
+        photo_stage: input.photoStage ?? null,
+        taken_on: input.takenOn ?? null,
+        before_photo_id: input.beforePhotoId ?? null,
       })
       .select()
       .single();
     if (error) throw error;
     return mapAttachment(data);
+  },
+
+  async listProjectPhotos() {
+    const supabase = await client();
+    const { data, error } = await supabase
+      .from("attachments")
+      .select("*")
+      .eq("related_type", "project")
+      .not("photo_stage", "is", null);
+    if (error) throw error;
+    return (data ?? []).map(mapAttachment);
   },
 
   async getAttachmentUrl(fileUrl) {

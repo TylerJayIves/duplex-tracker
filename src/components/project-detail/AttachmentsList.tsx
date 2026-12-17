@@ -26,10 +26,12 @@ export async function AttachmentsList({
   relatedId: ID;
   projectId: ID;
 }) {
-  const [attachments, users] = await Promise.all([
+  const [allAttachments, users] = await Promise.all([
     dataClient.listAttachments(relatedType, relatedId),
     dataClient.listUsers(),
   ]);
+  // Gallery photos are shown in the Photos section instead.
+  const attachments = allAttachments.filter((a) => a.photoStage === null);
 
   const userById = new Map(users.map((u) => [u.id, u]));
 
