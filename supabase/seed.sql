@@ -142,6 +142,4 @@ insert into public.comments (id, project_id, author_id, text, created_at) values
    'Let''s just confirm the shingle color before we sign anything.', '2026-08-03T08:47:00Z');
 
 insert into public.attachments (id, related_type, related_id, file_url, caption, uploaded_by_id, uploaded_at) values
-  ('d0000000-0000-0000-0000-000000000001', 'project', '60000000-0000-0000-0000-000000000001', 'unit-a-kitchen-before.jpg', 'Before -- original cabinets', '10000000-0000-0000-0000-000000000001', '2026-06-01T10:00:00Z'),
-  ('d0000000-0000-0000-0000-000000000002', 'project', '60000000-0000-0000-0000-000000000001', 'unit-a-kitchen-cabinets-installed.jpg', 'New cabinets installed', '10000000-0000-0000-0000-000000000002', '2026-07-15T16:20:00Z'),
   ('d0000000-0000-0000-0000-000000000003', 'quote', '90000000-0000-0000-0000-000000000001', 'konecny-roofing-quote-2026-08-01.pdf', null, '10000000-0000-0000-0000-000000000002', '2026-08-01T12:00:00Z');
