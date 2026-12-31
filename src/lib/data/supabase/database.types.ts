@@ -77,33 +77,49 @@ export type Database = {
       }
       attachments: {
         Row: {
+          before_photo_id: string | null
           caption: string | null
           file_url: string
           id: string
+          photo_stage: Database["public"]["Enums"]["photo_stage"] | null
           related_id: string
           related_type: Database["public"]["Enums"]["attachment_related_type"]
+          taken_on: string | null
           uploaded_at: string
           uploaded_by_id: string
         }
         Insert: {
+          before_photo_id?: string | null
           caption?: string | null
           file_url: string
           id?: string
+          photo_stage?: Database["public"]["Enums"]["photo_stage"] | null
           related_id: string
           related_type: Database["public"]["Enums"]["attachment_related_type"]
+          taken_on?: string | null
           uploaded_at?: string
           uploaded_by_id: string
         }
         Update: {
+          before_photo_id?: string | null
           caption?: string | null
           file_url?: string
           id?: string
+          photo_stage?: Database["public"]["Enums"]["photo_stage"] | null
           related_id?: string
           related_type?: Database["public"]["Enums"]["attachment_related_type"]
+          taken_on?: string | null
           uploaded_at?: string
           uploaded_by_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "attachments_before_photo_id_fkey"
+            columns: ["before_photo_id"]
+            isOneToOne: false
+            referencedRelation: "attachments"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "attachments_uploaded_by_id_fkey"
             columns: ["uploaded_by_id"]
@@ -533,6 +549,7 @@ export type Database = {
       attachment_related_type: "project" | "quote" | "cost_item"
       budget_related_type: "property" | "area" | "project"
       cost_category: "materials" | "labor" | "permits" | "other"
+      photo_stage: "before" | "in_progress" | "after"
       project_color: "indigo" | "plum" | "rose" | "slate" | "mustard" | "denim"
       project_priority: "low" | "medium" | "high"
       project_status: "idea" | "planned" | "in_progress" | "done" | "blocked"
@@ -671,6 +688,7 @@ export const Constants = {
       attachment_related_type: ["project", "quote", "cost_item"],
       budget_related_type: ["property", "area", "project"],
       cost_category: ["materials", "labor", "permits", "other"],
+      photo_stage: ["before", "in_progress", "after"],
       project_color: ["indigo", "plum", "rose", "slate", "mustard", "denim"],
       project_priority: ["low", "medium", "high"],
       project_status: ["idea", "planned", "in_progress", "done", "blocked"],

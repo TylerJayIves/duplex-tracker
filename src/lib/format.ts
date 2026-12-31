@@ -42,7 +42,12 @@ export function formatDate(dateStr: string | null): string {
 
 /** Today's calendar date where the users actually are, as YYYY-MM-DD. */
 export function todayISO(): string {
-  const parts = TODAY_PARTS_FORMATTER.formatToParts(new Date());
+  return localDateISO(new Date());
+}
+
+/** The calendar date (YYYY-MM-DD) a moment falls on in the users' time zone. */
+export function localDateISO(date: Date): string {
+  const parts = TODAY_PARTS_FORMATTER.formatToParts(date);
   const year = parts.find((p) => p.type === "year")!.value;
   const month = parts.find((p) => p.type === "month")!.value;
   const day = parts.find((p) => p.type === "day")!.value;

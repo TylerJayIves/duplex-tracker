@@ -8,6 +8,8 @@ import type {
   Contractor,
   CostItem,
   ID,
+  ISODateString,
+  PhotoStage,
   Project,
   ProjectStatus,
   Property,
@@ -154,7 +156,12 @@ export interface DataClient {
     fileUrl: string;
     caption: string | null;
     uploadedById: ID;
+    photoStage?: PhotoStage | null;
+    takenOn?: ISODateString | null;
+    beforePhotoId?: ID | null;
   }): Promise<Attachment>;
+  /** Every gallery photo across all projects. */
+  listProjectPhotos(): Promise<Attachment[]>;
   /** Resolves a stored fileUrl (a storage path) to something actually viewable, or null if the underlying file is missing. */
   getAttachmentUrl(fileUrl: string): Promise<string | null>;
   deleteAttachment(id: ID): Promise<void>;

@@ -415,9 +415,18 @@ export const mockClient: DataClient = {
       caption: input.caption,
       uploadedById: input.uploadedById,
       uploadedAt: new Date().toISOString(),
+      photoStage: input.photoStage ?? null,
+      takenOn: input.takenOn ?? null,
+      beforePhotoId: input.beforePhotoId ?? null,
     };
     store.attachments.push(attachment);
     return attachment;
+  },
+
+  async listProjectPhotos() {
+    return store.attachments.filter(
+      (a) => a.relatedType === "project" && a.photoStage !== null
+    );
   },
 
   async getAttachmentUrl(fileUrl) {
@@ -427,6 +436,10 @@ export const mockClient: DataClient = {
   async deleteAttachment(id) {
     const index = store.attachments.findIndex((a) => a.id === id);
     if (index !== -1) store.attachments.splice(index, 1);
+    // Matches the database's "on delete set null" for paired photos.
+    for (const a of store.attachments) {
+      if (a.beforePhotoId === id) a.beforePhotoId = null;
+    }
   },
 
   async listUsers() {
